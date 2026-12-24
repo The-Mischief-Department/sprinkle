@@ -22,7 +22,7 @@ const brief = (s) => ({ id: s.id, name: s.name, brand: s.brand || undefined, loc
 const groceryBrief = (g) => ({ id: g.id, name: g.name, quantity: g.quantity || undefined, note: g.note || undefined, source: g.source, bought: g.done, spice_id: g.spice_id || undefined, already_listed: g.already_listed || undefined })
 
 export function buildMcpServer(store) {
-  const server = new McpServer({ name: 'spice-rack', version: '0.1.0' }, {
+  const server = new McpServer({ name: 'sprinkle', version: '0.1.0' }, {
     instructions: 'Sam\'s spice inventory. Spices live in named kitchen locations (Upper cabinet rows 1-3, Lower cabinet rows 1-2, Drawer) and have a level: full, half, low or out. '
       + 'Low and out spices are put on the grocery list automatically. Before a recipe or meal plan, call check_spices with the recipe\'s spices and seasonings, then add what is missing or low with add_to_grocery_list. '
       + 'This is the source of truth for spices; it replaces the spices section of any pantry file.',

@@ -1,4 +1,6 @@
-# Getting started: Spice Rack
+# Getting started: Sprinkle
+
+*Sprinkle was formerly called `spice-rack`; the repository is now `sprinkle` (the old GitHub URL redirects). Environment variable prefixes, API paths and Python package names keep their original names.*
 
 Spice Rack tracks which spices you have, where each lives and how much is left, and builds the grocery list. It serves a
 desktop page, a touch-screen "kitchen" page (with barcode-scanner support) and an MCP endpoint, from one small Node app
@@ -21,8 +23,8 @@ docker run -d --name spice-pg -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 po
 docker exec spice-pg createdb -U postgres spice_rack
 docker exec spice-pg createdb -U postgres spice_test
 
-git clone https://github.com/The-Mischief-Department/spice-rack.git
-cd spice-rack
+git clone https://github.com/The-Mischief-Department/sprinkle.git
+cd sprinkle
 npm ci
 
 # tests (use a throw-away database: every table in it is dropped first)
@@ -44,28 +46,28 @@ DATABASE_URL=postgres://postgres@127.0.0.1:5432/spice_rack KIOSK_KEY=$(openssl r
 
 ```bash
 # local, no auth in dev mode
-claude mcp add --transport http spice-rack http://localhost:8080/mcp
+claude mcp add --transport http sprinkle http://localhost:8080/mcp
 
 # behind Cloudflare Access with a service token
-claude mcp add --transport http spice-rack https://spice.example.com/mcp \
+claude mcp add --transport http sprinkle https://spice.example.com/mcp \
   --header "CF-Access-Client-Id: <service token id>" --header "CF-Access-Client-Secret: <service token secret>"
 ```
 
 Claude Desktop (`claude_desktop_config.json`), via the `mcp-remote` bridge:
 
 ```json
-{ "mcpServers": { "spice-rack": { "command": "npx", "args": ["-y", "mcp-remote", "http://localhost:8080/mcp"] } } }
+{ "mcpServers": { "sprinkle": { "command": "npx", "args": ["-y", "mcp-remote", "http://localhost:8080/mcp"] } } }
 ```
 
 ## 4. Docker
 
 ```bash
-docker build -t spice-rack:local .
+docker build -t sprinkle:local .
 docker run --rm -p 8080:8080 -p 8081:8081 \
   -e NODE_ENV=development \
   -e DATABASE_URL=postgres://postgres@host.docker.internal:5432/spice_rack \
   -e KIOSK_KEY=$(openssl rand -hex 24) \
-  spice-rack:local
+  sprinkle:local
 ```
 
 The image sets `NODE_ENV=production`, and in production the app **refuses to start** without `CF_ACCESS_TEAM_DOMAIN` and
@@ -75,34 +77,34 @@ add `--add-host=host.docker.internal:host-gateway`.
 
 ## 5. Build and publish your own image
 
-The manifest references `ghcr.io/the-mischief-department/spice-rack:v0.1.0`, which **does not exist until you build it**.
+The manifest references `ghcr.io/the-mischief-department/sprinkle:v0.1.0`, which **does not exist until you build it**.
 
 ```bash
 docker login ghcr.io -u <your-github-user>        # token with write:packages
-docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/<you>/spice-rack:v0.1.0 --push .
+docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/<you>/sprinkle:v0.1.0 --push .
 ```
 
 Or fork the repository and push a tag (`git tag v0.1.0 && git push origin v0.1.0`): `.github/workflows/build-image.yml`
-tests and pushes the image to `ghcr.io/<owner>/spice-rack` with the built-in `GITHUB_TOKEN`. Make the package public or
-create a pull secret. Then edit `image:` in `deploy/k8s/spice-rack.yaml`.
+tests and pushes the image to `ghcr.io/<owner>/sprinkle` with the built-in `GITHUB_TOKEN`. Make the package public or
+create a pull secret. Then edit `image:` in `deploy/k8s/sprinkle.yaml`.
 
 ## 6. Deploy to k3s / Kubernetes
 
 ```bash
 # 1. Secret with the three values the Deployment reads (keys are exactly these)
-kubectl create namespace spice-rack
-kubectl -n spice-rack create secret generic spice-rack-env \
+kubectl create namespace sprinkle
+kubectl -n sprinkle create secret generic sprinkle-env \
   --from-literal=DATABASE_URL='postgres://USER:PASSWORD@POSTGRES_HOST:5432/spice_rack' \
   --from-literal=CF_ACCESS_AUD='<Access application AUD tag>' \
   --from-literal=KIOSK_KEY="$(openssl rand -hex 24)"
 
 # 2. (only if your image is private)
-kubectl -n spice-rack create secret docker-registry ghcr-pull --docker-server=ghcr.io \
+kubectl -n sprinkle create secret docker-registry ghcr-pull --docker-server=ghcr.io \
   --docker-username=<user> --docker-password=<token with read:packages>
 
 # 3. Apply, then check
-kubectl apply -f deploy/k8s/spice-rack.yaml
-kubectl -n spice-rack rollout status deploy/spice-rack
+kubectl apply -f deploy/k8s/sprinkle.yaml
+kubectl -n sprinkle rollout status deploy/sprinkle
 curl -sI http://<node-ip>:30110/        # kitchen NodePort: 401 without the key
 ```
 
@@ -117,7 +119,7 @@ Notes:
 - The namespace is labelled `registry.example.com/database-client: "true"`; that matched the original cluster's shared-Postgres
   NetworkPolicy. Delete it or use your own label.
 - The Deployment has no volume: all data lives in Postgres, so the pod can run on any node.
-- The desktop Service (`spice-rack`, port 8080) is a ClusterIP meant to sit behind your tunnel/ingress; the kitchen Service is a
+- The desktop Service (`sprinkle`, port 8080) is a ClusterIP meant to sit behind your tunnel/ingress; the kitchen Service is a
   NodePort (30110) for the home network.
 
 ## 7. The kitchen screen (optional hardware)

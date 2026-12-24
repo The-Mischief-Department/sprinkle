@@ -1,6 +1,6 @@
 // Barcode -> product name, using Open Food Facts (free, no key). Returns null when the product is unknown.
 // Throws on network errors so the caller does not cache a temporary failure as "unknown".
-const UA = 'spice-rack/0.1 (home pantry tracker)'
+const UA = 'sprinkle/0.1 (home pantry tracker)'
 
 export async function openFoodFacts(barcode, { timeoutMs = 4000, fetchImpl = fetch } = {}) {
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_en,generic_name,brands,quantity`

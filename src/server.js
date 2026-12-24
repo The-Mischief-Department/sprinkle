@@ -32,7 +32,7 @@ const store = await new Store({
 const servers = []
 const main = createApp({ store, guard: accessMiddleware(verify) })
 const port = Number(env.PORT || 8080)
-servers.push(main.listen(port, () => console.log(`spice-rack on :${port} (access verification ${verify ? 'ON' : 'OFF (dev)'})`)))
+servers.push(main.listen(port, () => console.log(`sprinkle on :${port} (access verification ${verify ? 'ON' : 'OFF (dev)'})`)))
 
 if (env.KIOSK_KEY) {
   const kiosk = createApp({ store, guard: kioskMiddleware(env.KIOSK_KEY), home: '/kitchen.html', mcp: false })

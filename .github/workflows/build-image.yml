@@ -1,5 +1,5 @@
 # Tests on every push / PR; builds the image (amd64 + arm64) on a v* tag (or by hand).
-# Release:  git tag v0.1.0 && git push origin v0.1.0     then  kubectl -n spice-rack set image deploy/spice-rack spice-rack=ghcr.io/the-mischief-department/spice-rack:v0.1.0
+# Release:  git tag v0.1.0 && git push origin v0.1.0     then  kubectl -n sprinkle set image deploy/sprinkle sprinkle=ghcr.io/the-mischief-department/sprinkle:v0.1.0
 name: CI and image
 
 on:
@@ -64,6 +64,6 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/${{ steps.o.outputs.owner }}/spice-rack:${{ inputs.tag || github.ref_name }}
+          tags: ghcr.io/${{ steps.o.outputs.owner }}/sprinkle:${{ inputs.tag || github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
