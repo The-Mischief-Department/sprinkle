@@ -1,4 +1,4 @@
-# Tests on every push / PR; builds the arm64 image for the home k3s cluster on a v* tag (or by hand).
+# Tests on every push / PR; builds the image (amd64 + arm64) on a v* tag (or by hand).
 # Release:  git tag v0.1.0 && git push origin v0.1.0     then  kubectl -n spice-rack set image deploy/spice-rack spice-rack=ghcr.io/the-mischief-department/spice-rack:v0.1.0
 name: CI and image
 
@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted", "pi-arm64"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
       postgres:
@@ -46,10 +46,13 @@ jobs:
   image:
     needs: test
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted", "pi-arm64"]') }}
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - id: o
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -59,8 +62,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/the-mischief-department/spice-rack:${{ inputs.tag || github.ref_name }}
+          tags: ghcr.io/${{ steps.o.outputs.owner }}/spice-rack:${{ inputs.tag || github.ref_name }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

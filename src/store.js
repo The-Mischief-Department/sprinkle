@@ -5,7 +5,7 @@ import pg from 'pg'
 export const LEVELS = ['full', 'half', 'low', 'out']
 const NEEDS_BUYING = new Set(['low', 'out'])
 
-// Sam's kitchen: an upper cabinet with 3 rows, a lower cabinet with 2 rows, and one drawer.
+// Example kitchen: an upper cabinet with 3 rows, a lower cabinet with 2 rows, and one drawer.
 export const DEFAULT_LOCATIONS = [
   { name: 'Upper cabinet · Row 1', area: 'Upper cabinet', sort: 10 },
   { name: 'Upper cabinet · Row 2', area: 'Upper cabinet', sort: 20 },

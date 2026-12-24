@@ -8,9 +8,23 @@ Keeps track of which spices Sam has, where each one lives, and how much is left,
   import a whole list (paste or CSV), grocery list with copy-to-clipboard, and a recipe check ("do I have these?").
 - **Claude (MCP)** at `POST /mcp`: the chef Claude checks a recipe's spices, sees what's low, and adds to the grocery list.
 
-Locations start as Sam's kitchen: Upper cabinet rows 1–3, Lower cabinet rows 1–2, Drawer (add/rename on the desktop).
+Locations start as your kitchen: Upper cabinet rows 1–3, Lower cabinet rows 1–2, Drawer (add/rename on the desktop).
 Marking a spice **Low** or **Out** puts it on the grocery list; ticking it off as bought sets the jar back to **Full**.
 Unknown barcodes are looked up on [Open Food Facts](https://world.openfoodfacts.org) (free, no key) and cached.
+
+## Get it running
+
+Needs: Node 22+, PostgreSQL. Full steps (local, Docker, your own image, k3s/Kubernetes, every environment variable, optional
+integrations and troubleshooting) are in **[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)**.
+
+```bash
+docker run -d --name spice-pg -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 postgres:16 && docker exec spice-pg createdb -U postgres spice_rack
+npm ci
+DATABASE_URL=postgres://postgres@127.0.0.1:5432/spice_rack KIOSK_KEY=$(openssl rand -hex 24) npm start   # http://localhost:8080
+```
+
+Part of [The Mischief Department](https://github.com/The-Mischief-Department): self-hostable apps for home labs, MIT licensed.
+An MCP server for these apps is in [mischief-mcp](https://github.com/The-Mischief-Department/mischief-mcp).
 
 ## How it fits together
 
@@ -54,7 +68,7 @@ claude mcp add --transport http spice-rack https://spice.example.com/mcp \
 Release: `git tag v0.1.0 && git push origin v0.1.0` builds `ghcr.io/the-mischief-department/spice-rack:v0.1.0` (pinned in
 `deploy/k8s/spice-rack.yaml`; bump with `kubectl -n spice-rack set image deploy/spice-rack spice-rack=...:vX.Y.Z`).
 
-First time (each step needs Sam's OK, per the cluster runbook):
+First time (each step needs the owner's OK, per the cluster runbook):
 
 1. Database: add `spice_rack` / `spice_rack_app` / `SPICE_RACK_DB_PASSWORD` to chief-of-staff `deploy/database`
    (databases.yaml + bootstrap Job env), create Secret `spice-rack-db` in `database` (keys `password`, `url`),
