@@ -1,0 +1,17 @@
+{
+  "name": "spice-rack",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^4.22.3",
+    "jose": "^6.2.18",
+    "pg": "^8.16.0",
+    "zod": "^4.6.7"
+  }
+}

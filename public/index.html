@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spice Rack</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌶️</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="d-header">
+    <h1>Spice <span>Rack</span></h1>
+    <input class="search" id="search" type="search" placeholder="Search spices…" autocomplete="off">
+    <div class="spacer"></div>
+    <button id="btn-import">Import list</button>
+    <button id="btn-location">+ Location</button>
+    <button class="primary" id="btn-add">+ Add spice</button>
+    <a href="/kitchen.html" title="Open the kitchen screen layout"><button>Kitchen view</button></a>
+  </header>
+  <div class="d-summary" id="summary"></div>
+  <main class="d-main">
+    <section id="board"></section>
+    <aside class="side">
+      <div class="box">
+        <h3>Grocery list <span class="count" id="gcount"></span></h3>
+        <form class="add-row" id="gadd">
+          <input id="gname" placeholder="Add an item…" autocomplete="off">
+          <input id="gqty" placeholder="Qty" style="max-width:70px" autocomplete="off">
+          <button class="primary">Add</button>
+        </form>
+        <ul class="glist" id="glist"></ul>
+        <div class="row-actions">
+          <button id="gcopy">Copy list</button>
+          <button id="gclear" class="ghost">Clear bought</button>
+        </div>
+      </div>
+      <div class="box">
+        <h3>Recipe check</h3>
+        <form id="check" style="display:grid;gap:8px">
+          <textarea id="checktext" rows="4" placeholder="Paste the spices a recipe needs, one per line or comma separated"></textarea>
+          <div class="row-actions" style="margin:0">
+            <button class="primary">Check</button>
+            <button type="button" id="checkadd" hidden>Add missing + low to list</button>
+          </div>
+        </form>
+        <ul class="check-results" id="checkres"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="dlg-spice">
+    <form method="dialog" id="spice-form">
+      <h2 id="spice-title">Add spice</h2>
+      <label>Name <input name="name" required maxlength="120" autocomplete="off"></label>
+      <div class="two">
+        <label>Brand <input name="brand" maxlength="120" autocomplete="off"></label>
+        <label>Size <input name="size" maxlength="40" placeholder="e.g. 2 oz" autocomplete="off"></label>
+      </div>
+      <div class="two">
+        <label>Location <select name="location_id"></select></label>
+        <label>Barcode <input name="barcode" inputmode="numeric" maxlength="32" autocomplete="off"></label>
+      </div>
+      <label>Level <div class="levels" id="spice-levels"></div></label>
+      <label>Notes <textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+      <div class="actions">
+        <button type="button" class="danger left" id="spice-delete" hidden>Delete</button>
+        <button type="button" value="cancel" id="spice-cancel">Cancel</button>
+        <button class="primary" id="spice-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-import">
+    <form method="dialog" id="import-form">
+      <h2>Import spices</h2>
+      <p class="muted" style="margin:0;font-size:.9em">One spice per line: <code>Name, Location, Level</code>. Location and level are optional
+        (e.g. <code>Cumin, upper 1, full</code> or just <code>Bay leaves</code>). You can also pick a CSV file with columns
+        name, location, level, brand, size, barcode, notes.</p>
+      <textarea id="import-text" rows="7" placeholder="Cumin, upper 1, full&#10;Smoked paprika, upper 2, half&#10;Bay leaves, drawer"></textarea>
+      <input type="file" id="import-file" accept=".csv,text/csv,text/plain">
+      <div class="preview" id="import-preview" hidden></div>
+      <div class="actions">
+        <button type="button" id="import-cancel">Cancel</button>
+        <button class="primary" id="import-go" disabled>Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/desktop.js"></script>
+</body>
+</html>

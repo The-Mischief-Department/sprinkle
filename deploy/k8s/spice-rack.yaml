@@ -1,0 +1,86 @@
+# Spice rack on the home k3s cluster (all nodes arm64).
+#  - Port 8080, Service `spice-rack` (ClusterIP): desktop + phone + Claude (MCP) through the Cloudflare tunnel at
+#    spice.example.com, behind its own Access application. The app also verifies the Access JWT itself.
+#  - Port 8081, Service `spice-rack-kiosk` (NodePort 30110, home network only): the kitchen screen. Needs the kiosk key
+#    once (?key=...), then remembers it in a cookie. No MCP on this port.
+# Data lives in the shared Postgres (database `spice_rack`, role `spice_rack_app`), so the pod has no volume and can run
+# on any node.
+#
+# Not committed, created by hand (see README "Deploy"):
+#   kubectl -n spice-rack create secret generic spice-rack-env \
+#     --from-literal=DATABASE_URL=<url from database/spice-rack-db> \
+#     --from-literal=CF_ACCESS_AUD=<Access application AUD tag> \
+#     --from-literal=KIOSK_KEY="$(openssl rand -hex 24)"
+#   pull secret `ghcr-pull`, copied from personal-platform (private package)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spice-rack
+  labels:
+    registry.example.com/database-client: "true"   # lets the shared Postgres NetworkPolicy accept us
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spice-rack
+  namespace: spice-rack
+spec:
+  replicas: 1   # live updates (SSE) are in-process; keep one replica
+  selector:
+    matchLabels: {app.kubernetes.io/name: spice-rack}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: spice-rack}
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: spice-rack
+          image: ghcr.io/the-mischief-department/spice-rack:v0.1.0
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: kiosk, containerPort: 8081}
+          env:
+            - {name: CF_ACCESS_TEAM_DOMAIN, value: example.cloudflareaccess.com}
+            - name: CF_ACCESS_AUD
+              valueFrom: {secretKeyRef: {name: spice-rack-env, key: CF_ACCESS_AUD}}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: spice-rack-env, key: DATABASE_URL}}
+            - name: KIOSK_KEY
+              valueFrom: {secretKeyRef: {name: spice-rack-env, key: KIOSK_KEY}}
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, initialDelaySeconds: 15, periodSeconds: 30, failureThreshold: 4}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spice-rack
+  namespace: spice-rack
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: spice-rack}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spice-rack-kiosk
+  namespace: spice-rack
+spec:
+  type: NodePort
+  selector: {app.kubernetes.io/name: spice-rack}
+  ports:
+    - {name: kiosk, port: 8081, targetPort: kiosk, nodePort: 30110}

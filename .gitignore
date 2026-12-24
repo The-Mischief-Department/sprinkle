@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Kitchen kiosk URL with the key: local only, never commit
+kiosk/KIOSK_URL.txt
